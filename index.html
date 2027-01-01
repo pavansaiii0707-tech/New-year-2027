@@ -23,9 +23,9 @@
   #wish {
     position: fixed;
     left: 50%;
-    bottom: 26px;
+    bottom: 22px;
     transform: translateX(-50%) translateY(10px);
-    width: min(92vw, 640px);
+    width: min(92vw, 660px);
     text-align: center;
     z-index: 9;
     pointer-events: none;
@@ -33,8 +33,8 @@
     transition: opacity 1.8s ease, transform 1.8s ease;
     padding: 12px 18px;
     border-radius: 18px;
-    background: radial-gradient(ellipse at center, rgba(6, 4, 14, 0.72) 0%, rgba(6, 4, 14, 0) 78%);
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+    background: radial-gradient(ellipse at center, rgba(4, 3, 12, 0.82) 0%, rgba(4, 3, 12, 0) 80%);
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
   }
   #wish.show {
     opacity: 1;
@@ -42,7 +42,7 @@
   }
   #wish h1 {
     margin: 0;
-    font-size: clamp(1.35rem, 3.8vw, 2.3rem);
+    font-size: clamp(1.3rem, 3.6vw, 2.25rem);
     font-weight: 700;
     letter-spacing: 0.04em;
     background: linear-gradient(90deg, #ffe0ef, #fff3c7, #dceeff, #ffe0ef);
@@ -53,9 +53,9 @@
   }
   #wish p {
     margin: 6px 0 0;
-    font-size: clamp(0.86rem, 2.1vw, 1.08rem);
+    font-size: clamp(0.84rem, 2vw, 1.06rem);
     line-height: 1.45;
-    color: rgba(255, 242, 249, 0.92);
+    color: rgba(255, 242, 249, 0.94);
   }
   @keyframes shimmer { to { background-position: 200% center; } }
 </style>
@@ -88,11 +88,11 @@ const FLOWERS = 3500;
 const MEADOW = 2500;
 const HEART_SIZE = 5;
 const BLINK_SPEED = 3;
-const BUTTERFLIES = 70;
+const BUTTERFLIES = 75;
 const FLOWER_COLOURS = ['#ff4f8b', '#ffb03a', '#b45cff', '#4f8bff', '#ff7ad9', '#fff2c4'];
 const RIM_COLOUR = '#ffffff';
 const SPIRAL_TIME = 7;
-const PHOTO_PETALS = 5000;
+const PHOTO_PETALS = 9000;
 
 // ---------------------------------------------------------------- music
 const bgMusic = document.getElementById('bgMusic');
@@ -147,7 +147,7 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x02030a);
-scene.fog = new THREE.FogExp2(0x02030a, 0.035);
+scene.fog = new THREE.FogExp2(0x02030a, 0.032);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 300);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -156,7 +156,7 @@ controls.enabled = false;
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.4, 0.75));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.35, 0.82));
 composer.addPass(new OutputPass());
 
 // ground + stars + moon
@@ -187,17 +187,17 @@ function flowerTexture() {
     const cx = (i % 2) * 128 + 64, cy = Math.floor(i / 2) * 128 + 64;
     for (let k = 0; k < n; k++) {
       x.save(); x.translate(cx, cy); x.rotate(k / n * Math.PI * 2);
-      const g = x.createLinearGradient(0, 0, 0, -56); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0.55)');
+      const g = x.createLinearGradient(0, 0, 0, -56); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0.65)');
       x.fillStyle = g; x.beginPath(); x.ellipse(0, -30, 56 * w, 28, 0, 0, Math.PI * 2); x.fill(); x.restore();
     }
-    x.fillStyle = '#ffd36b'; x.beginPath(); x.arc(cx, cy, 9, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#ffd36b'; x.beginPath(); x.arc(cx, cy, 8, 0, Math.PI * 2); x.fill();
   });
   return new THREE.CanvasTexture(c);
 }
 
 function butterflyTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const g = x.createRadialGradient(64, 64, 4, 64, 64, 60); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0.3)');
+  const g = x.createRadialGradient(64, 64, 4, 64, 64, 60); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0.35)');
   x.fillStyle = g;
   for (const s of [-1, 1]) {
     x.beginPath(); x.ellipse(64 + s * 28, 46, 26, 30, s * 0.5, 0, Math.PI * 2); x.fill();
@@ -282,48 +282,101 @@ for (let i = 0; i < BUTTERFLIES; i++) {
     blending: THREE.AdditiveBlending,
     depthWrite: false
   }));
-  m.userData = { r: 1 + Math.random() * HEART_SIZE, a: Math.random() * 6.28, h: 1.3 + Math.random() * 1.2, sp: 0.2 + Math.random() * 0.4, f: 12 + Math.random() * 8 };
+  m.userData = { r: 1.5 + Math.random() * HEART_SIZE, a: Math.random() * 6.28, h: 1.3 + Math.random() * 4.5, sp: 0.2 + Math.random() * 0.4, f: 12 + Math.random() * 8 };
   scene.add(m); bf.push(m);
 }
 
-// ---------------------------------------------------------------- petal portrait
+// ---------------------------------------------------------------- petal portrait + soft likeness anchor
 let petals = null;
+let anchorMesh = null;
 let start = performance.now();
 const wishEl = document.getElementById('wish');
 
 function buildPicture(img) {
-  if (petals) { scene.remove(petals); petals.geometry.dispose(); }
-  const c = document.createElement('canvas'), W = 120, H = Math.round(120 * img.height / img.width), PIC = 6;
-  c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+  if (petals) { scene.remove(petals); petals.geometry.dispose(); petals.material.dispose(); }
+  if (anchorMesh) { scene.remove(anchorMesh); anchorMesh.geometry.dispose(); anchorMesh.material.map.dispose(); anchorMesh.material.dispose(); }
+
+  const aspect = img.height / img.width;
+  const PIC_W = 6.2;
+  const PIC_H = PIC_W * aspect;
+  const CENTER_Y = 4.2;
+
+  // Soft feathered likeness layer behind the petals so eyes/smile/hair stay readable
+  const ac = document.createElement('canvas');
+  ac.width = 512; ac.height = Math.max(256, Math.round(512 * aspect));
+  const ax = ac.getContext('2d');
+  ax.filter = 'contrast(1.18) brightness(0.92)';
+  ax.drawImage(img, 0, 0, ac.width, ac.height);
+  ax.filter = 'none';
+  ax.globalCompositeOperation = 'destination-in';
+  const ag = ax.createRadialGradient(ac.width * 0.5, ac.height * 0.48, ac.width * 0.14, ac.width * 0.5, ac.height * 0.5, ac.width * 0.52);
+  ag.addColorStop(0, 'rgba(0,0,0,0.42)');
+  ag.addColorStop(0.75, 'rgba(0,0,0,0.18)');
+  ag.addColorStop(1, 'rgba(0,0,0,0)');
+  ax.fillStyle = ag;
+  ax.fillRect(0, 0, ac.width, ac.height);
+
+  anchorMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(PIC_W, PIC_H),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ac), transparent: true, depthWrite: false })
+  );
+  anchorMesh.position.set(0, CENTER_Y, -0.18);
+  scene.add(anchorMesh);
+
+  // High-density petal sampling preserving dark tones & contours
+  const W = 180, H = Math.max(90, Math.round(180 * aspect));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
   const px = x.getImageData(0, 0, W, H).data;
+
   const p = [], from = [], cl = [], d = [];
   for (let n = 0; n < PHOTO_PETALS; n++) {
-    const u = Math.random(), v = Math.random(), i = (Math.floor(v * H) * W + Math.floor(u * W)) * 4;
-    const k = (px[i] + px[i + 1] + px[i + 2]) / 765;
-    if (k < 0.08) continue;
-    p.push((u - 0.5) * PIC * W / H, 1 + (1 - v) * PIC, 0);
-    from.push((Math.random() - 0.5) * HEART_SIZE * 2, 0.3, (Math.random() - 0.5) * HEART_SIZE * 2);
-    cl.push(px[i] / 255, px[i + 1] / 255, px[i + 2] / 255);
-    d.push(0.1 + k * 0.06, Math.floor(Math.random() * 4), Math.random(), 0);
+    const u = Math.random(), v = Math.random();
+    const ix = Math.min(W - 1, Math.floor(u * W));
+    const iy = Math.min(H - 1, Math.floor(v * H));
+    const i = (iy * W + ix) * 4;
+    const r = px[i] / 255, gCol = px[i + 1] / 255, b = px[i + 2] / 255, a = px[i + 3] / 255;
+    if (a < 0.35) continue;
+    const lum = 0.299 * r + 0.587 * gCol + 0.114 * b;
+    // Skip pure white cutout background
+    if (lum > 0.94 && a < 0.98) continue;
+
+    p.push((u - 0.5) * PIC_W, CENTER_Y + (0.5 - v) * PIC_H, (0.5 - lum) * 0.25);
+    from.push((Math.random() - 0.5) * HEART_SIZE * 2.2, 0.3, (Math.random() - 0.5) * HEART_SIZE * 2.2);
+
+    // Gentle contrast lift so eyes/brows don't wash out into pink
+    const cr = THREE.MathUtils.clamp((r - 0.5) * 1.18 + 0.5, 0, 1);
+    const cg = THREE.MathUtils.clamp((gCol - 0.5) * 1.18 + 0.5, 0, 1);
+    const cb = THREE.MathUtils.clamp((b - 0.5) * 1.18 + 0.5, 0, 1);
+    cl.push(cr, cg, cb);
+
+    const petalSize = lum < 0.22 ? 0.055 : 0.075 + lum * 0.04;
+    d.push(petalSize, Math.floor(Math.random() * 4), Math.random(), 0);
   }
+
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute('aFrom', new THREE.Float32BufferAttribute(from, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
   g.setAttribute('aDat', new THREE.Float32BufferAttribute(d, 4));
+
   petals = new THREE.Points(g, new THREE.ShaderMaterial({
     uniforms: { ...U, uGo: { value: 0 } }, vertexColors: true, transparent: true, depthWrite: false,
     vertexShader: `attribute vec3 aFrom; attribute vec4 aDat; uniform float uTime, uScale, uGo; varying vec3 vCol; varying vec2 vCell;
       void main(){
-        float w = smoothstep(aDat.z * 0.5, aDat.z * 0.5 + 0.5, uGo);
+        float w = smoothstep(aDat.z * 0.45, aDat.z * 0.45 + 0.55, uGo);
         vec3 P = mix(aFrom + vec3(0., w * 4., 0.), position, w * w);
-        P.z += sin(position.x * 1.2 - uTime * 2.) * 0.25 * w;
+        P.z += sin(position.x * 1.1 - uTime * 1.8) * 0.14 * w;
         vec4 mv = modelViewMatrix * vec4(P, 1.); gl_Position = projectionMatrix * mv;
-        gl_PointSize = min(aDat.x * uScale / -mv.z, 40.); vCol = color; vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.));
+        gl_PointSize = min(aDat.x * uScale / -mv.z, 26.);
+        vCol = color; vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.));
       }`,
     fragmentShader: `uniform sampler2D uTex; varying vec3 vCol; varying vec2 vCell;
-      void main(){ vec4 t = texture2D(uTex, (vCell + vec2(gl_PointCoord.x, 1. - gl_PointCoord.y)) / 2.); if (t.a < 0.05) discard;
-        gl_FragColor = vec4(vCol * t.rgb * 0.8, t.a); }`,
+      void main(){
+        vec4 t = texture2D(uTex, (vCell + vec2(gl_PointCoord.x, 1. - gl_PointCoord.y)) / 2.);
+        if (t.a < 0.08) discard;
+        gl_FragColor = vec4(vCol * t.rgb * 0.92, t.a);
+      }`,
   }));
   scene.add(petals);
   start = performance.now();
@@ -374,20 +427,22 @@ renderer.setAnimationLoop(() => {
   } else if (t < END) {
     cameraAt(SPIRAL_TIME);
     const k = (t - SPIRAL_TIME) / 3, e = k * k * (3 - 2 * k);
-    camera.position.lerp(new THREE.Vector3(0, 4, 12), e);
+    camera.position.lerp(new THREE.Vector3(0, 4, 12.2), e);
     camera.lookAt(0, 0.4 + 3.6 * e, 0);
     if (k > 0.55) wishEl.classList.add('show');
   } else if (!controls.enabled) {
-    if (petals) { camera.position.set(0, 4, 12); controls.target.set(0, 4, 0); }
+    if (petals) { camera.position.set(0, 4, 12.2); controls.target.set(0, 4, 0); }
     else controls.target.set(0, 0.4, 0);
     controls.enabled = true;
     wishEl.classList.add('show');
   }
 
   if (petals) petals.material.uniforms.uGo.value = Math.max(0, (t - SPIRAL_TIME) / 3);
+  if (anchorMesh) anchorMesh.material.opacity = Math.min(1, Math.max(0, (t - SPIRAL_TIME - 1.2) / 1.8));
+
   for (const b of bf) {
     const u = b.userData, a = u.a + T * u.sp;
-    b.position.set(Math.cos(a) * u.r, u.h + Math.sin(T * 1.3 + u.a) * 0.2, Math.sin(a) * u.r);
+    b.position.set(Math.cos(a) * u.r, u.h + Math.sin(T * 1.3 + u.a) * 0.25, Math.sin(a) * u.r);
     const flap = 0.35 + 0.65 * Math.abs(Math.sin(T * u.f));
     b.scale.set(0.35 * flap, 0.3, 1);
   }
