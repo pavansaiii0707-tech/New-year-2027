@@ -8,7 +8,7 @@
   html, body {
     margin: 0;
     height: 100%;
-    background: #03040d;
+    background: #03040e;
     overflow: hidden;
     font-family: system-ui, -apple-system, sans-serif;
     color: #fff;
@@ -26,7 +26,7 @@
     font-size: 13px;
     line-height: 1.45;
     color: #ffe2ef;
-    background: rgba(12, 5, 18, 0.9);
+    background: rgba(12, 5, 18, 0.92);
     border-radius: 12px;
     padding: 14px;
     pointer-events: none;
@@ -46,7 +46,7 @@
     transition: opacity 1.8s ease, transform 1.8s ease;
     padding: 10px 18px;
     border-radius: 20px;
-    background: radial-gradient(ellipse at center, rgba(4, 3, 12, 0.85) 0%, rgba(4, 3, 12, 0) 86%);
+    background: radial-gradient(ellipse at center, rgba(4, 3, 12, 0.86) 0%, rgba(4, 3, 12, 0) 86%);
     text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
   }
   #wish.show {
@@ -109,8 +109,8 @@ window.addEventListener('pointerdown', () => {
 }, { passive: true });
 
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || innerWidth < 768;
-const SPIRAL_TIME = 5.5;
-const PORTRAIT_Y = 5.6;
+const SPIRAL_TIME = 5.0;
+const PORTRAIT_Y = 5.5;
 const HEART_Y = 0.55;
 const HEART_SCALE = 0.24;
 
@@ -136,8 +136,8 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => {
 }, false);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x040614);
-scene.fog = new THREE.FogExp2(0x040614, 0.013);
+scene.background = new THREE.Color(0x040615);
+scene.fog = new THREE.FogExp2(0x040615, 0.012);
 
 const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 360);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -171,9 +171,9 @@ function glowTexture(inner, mid) {
 }
 
 const groundGlow = new THREE.Mesh(
-  new THREE.PlaneGeometry(28, 28),
+  new THREE.PlaneGeometry(30, 30),
   new THREE.MeshBasicMaterial({
-    map: glowTexture('rgba(255, 140, 195, 0.36)', 'rgba(130, 100, 255, 0.14)'),
+    map: glowTexture('rgba(255, 145, 198, 0.36)', 'rgba(130, 100, 255, 0.14)'),
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
   })
 );
@@ -203,8 +203,7 @@ scene.add(groundGlow);
 
 // ---------------------------------------------------------------- botanical flower atlas
 function realisticFlowerAtlas() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
 
   function drawBloom(cx, cy, radius, layers, petalsPerLayer, style) {
@@ -272,12 +271,8 @@ function butterflyTexture() {
   g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g;
   for (const s of [-1, 1]) {
-    ctx.beginPath();
-    ctx.ellipse(64 + s * 27, 45, 25, 29, s * 0.48, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(64 + s * 21, 84, 17, 21, -s * 0.35, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(64 + s * 27, 45, 25, 29, s * 0.48, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(64 + s * 21, 84, 17, 21, -s * 0.35, 0, Math.PI * 2); ctx.fill();
   }
   ctx.fillStyle = '#2b192e';
   ctx.fillRect(61.5, 34, 5, 62);
@@ -309,49 +304,86 @@ scene.add(heartTube);
 const heartFill = new THREE.Mesh(
   new THREE.ShapeGeometry(heartShape, 48),
   new THREE.MeshBasicMaterial({
-    color: 0xff4d8d,
-    transparent: true,
-    opacity: 0.32,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
+    color: 0xff4d8d, transparent: true, opacity: 0.32,
+    side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
   })
 );
 heartFill.rotation.x = -Math.PI / 2;
 heartFill.position.y = HEART_Y - 0.02;
 scene.add(heartFill);
 
-// ---------------------------------------------------------------- garden lamps
+// ---------------------------------------------------------------- decorative garden lamps + fairy light garlands
 const lampBulbs = [];
 const lampPositions = [
   [-9.5, 0, -3.5], [9.5, 0, -3.5], [-13.5, 0, 3.5], [13.5, 0, 3.5],
-  [-6.8, 0, -10.5], [6.8, 0, -10.5], [-17.5, 0, -8.5], [17.5, 0, -8.5]
+  [-6.8, 0, -10.5], [6.8, 0, -10.5], [-17.5, 0, -8.5], [17.5, 0, -8.5],
+  [-4.6, 0, 1.2], [4.6, 0, 1.2]
 ];
 const poleMat = new THREE.MeshBasicMaterial({ color: 0x2f2438 });
 const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe8a8 });
 const haloTex = glowTexture('rgba(255, 226, 154, 0.96)', 'rgba(255, 165, 85, 0.32)');
+const lampTops = [];
 
 for (const [lx, , lz] of lampPositions) {
-  const h = 4.6 + (Math.abs(lx) % 2) * 1.1;
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, h, 8), poleMat);
+  const isCloseFrame = Math.abs(lx) < 5.5;
+  const h = isCloseFrame ? 8.9 : 4.6 + (Math.abs(lx) % 2) * 1.1;
+
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, h, 8), poleMat);
   pole.position.set(lx, h / 2, lz);
   scene.add(pole);
 
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), bulbMat);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(isCloseFrame ? 0.22 : 0.28, 12, 12), bulbMat);
   bulb.position.set(lx, h, lz);
   scene.add(bulb);
 
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: haloTex, transparent: true, opacity: 0.88,
+    map: haloTex, transparent: true, opacity: 0.9,
     blending: THREE.AdditiveBlending, depthWrite: false
   }));
   halo.position.set(lx, h, lz);
-  halo.scale.set(3.6, 3.6, 1);
+  halo.scale.set(isCloseFrame ? 2.6 : 3.6, isCloseFrame ? 2.6 : 3.6, 1);
   scene.add(halo);
+
   lampBulbs.push({ halo, phase: Math.random() * Math.PI * 2 });
+  lampTops.push(new THREE.Vector3(lx, h, lz));
 }
 
-// ---------------------------------------------------------------- realistic glowing flowers (perimeter + beds)
+// String / fairy-light arcs framing around Kathyayini's portrait
+const stringBulbs = [];
+const bulbGeo = new THREE.SphereGeometry(0.09, 8, 8);
+const stringColors = [0xffe9b3, 0xffb3d9, 0xfff3c4, 0xd8b4fe];
+
+function addGarland(startVec, endVec, sag, count) {
+  const curvePts = [];
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    const p = new THREE.Vector3().lerpVectors(startVec, endVec, t);
+    p.y -= Math.sin(t * Math.PI) * sag;
+    curvePts.push(p);
+  }
+  const wire = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(curvePts),
+    new THREE.LineBasicMaterial({ color: 0x3b2f45, transparent: true, opacity: 0.55 })
+  );
+  scene.add(wire);
+
+  for (let i = 1; i < count; i++) {
+    const p = curvePts[i];
+    const hex = stringColors[i % stringColors.length];
+    const b = new THREE.Mesh(bulbGeo, new THREE.MeshBasicMaterial({ color: hex }));
+    b.position.copy(p);
+    scene.add(b);
+    stringBulbs.push({ mesh: b, phase: i * 0.65 });
+  }
+}
+
+addGarland(lampTops[8], lampTops[9], 1.35, 16);
+addGarland(lampTops[0], lampTops[8], 0.9, 10);
+addGarland(lampTops[9], lampTops[1], 0.9, 10);
+addGarland(lampTops[4], lampTops[0], 1.1, 10);
+addGarland(lampTops[1], lampTops[5], 1.1, 10);
+
+// ---------------------------------------------------------------- realistic glowing flowers
 const fPos = [], fCol = [], fDat = [];
 function addFlower(x, y, z, hex, size, glowBias) {
   const c = new THREE.Color(hex);
@@ -366,7 +398,6 @@ for (let i = 0; i < flowerBudget; i++) {
   const a = Math.random() * Math.PI * 2;
   const x = Math.cos(a) * r;
   const z = Math.sin(a) * r;
-  // Keep front viewing corridor open so the heart and portrait stay unobstructed
   if (z > 2.5 && Math.abs(x) < 6.8) continue;
 
   const y = 0.18 + Math.random() * 0.55 + (r > 18 ? (r - 18) * 0.035 : 0);
@@ -396,27 +427,19 @@ fGeo.setAttribute('aDat', new THREE.Float32BufferAttribute(fDat, 4));
 scene.add(new THREE.Points(fGeo, new THREE.ShaderMaterial({
   uniforms: U, vertexColors: true, transparent: true, depthWrite: false,
   vertexShader: `
-    attribute vec4 aDat;
-    uniform float uTime, uScale;
-    varying vec3 vCol;
-    varying vec2 vCell;
-    varying float vGlow;
+    attribute vec4 aDat; uniform float uTime, uScale;
+    varying vec3 vCol; varying vec2 vCell; varying float vGlow;
     void main() {
       vec3 p = position;
       p.y += sin(uTime * 1.15 + aDat.z * 20.0 + p.x * 0.3) * 0.08;
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       gl_Position = projectionMatrix * mv;
       gl_PointSize = clamp(aDat.x * uScale / -mv.z, 3.0, 68.0);
-      float pulse = 0.75 + 0.32 * sin(uTime * 2.3 + aDat.z * 31.4);
-      vGlow = pulse * aDat.w;
-      vCol = color;
-      vCell = vec2(mod(aDat.y, 2.0), floor(aDat.y / 2.0));
+      vGlow = (0.75 + 0.32 * sin(uTime * 2.3 + aDat.z * 31.4)) * aDat.w;
+      vCol = color; vCell = vec2(mod(aDat.y, 2.0), floor(aDat.y / 2.0));
     }`,
   fragmentShader: `
-    uniform sampler2D uTex;
-    varying vec3 vCol;
-    varying vec2 vCell;
-    varying float vGlow;
+    uniform sampler2D uTex; varying vec3 vCol; varying vec2 vCell; varying float vGlow;
     void main() {
       vec2 uv = (vCell + vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y)) / 2.0;
       vec4 tex = texture2D(uTex, uv);
@@ -425,22 +448,18 @@ scene.add(new THREE.Points(fGeo, new THREE.ShaderMaterial({
     }`
 })));
 
-// ---------------------------------------------------------------- glowing bugs / fireflies
+// ---------------------------------------------------------------- glowing bugs / fireflies orbiting around her
 const bugCount = isMobile ? 1600 : 3400;
 const bugPos = new Float32Array(bugCount * 3);
 const bugSeed = new Float32Array(bugCount * 4);
 const bugCol = new Float32Array(bugCount * 3);
 for (let i = 0; i < bugCount; i++) {
-  const r = 2.0 + Math.random() * 26;
+  const nearPortrait = i % 4 === 0;
+  const r = nearPortrait ? (3.2 + Math.random() * 5.2) : (2.0 + Math.random() * 26);
   const a = Math.random() * Math.PI * 2;
-  const h = 0.9 + Math.random() * 11;
-  bugPos[i * 3] = Math.cos(a) * r;
-  bugPos[i * 3 + 1] = h;
-  bugPos[i * 3 + 2] = Math.sin(a) * r;
-  bugSeed[i * 4] = r;
-  bugSeed[i * 4 + 1] = a;
-  bugSeed[i * 4 + 2] = h;
-  bugSeed[i * 4 + 3] = 0.14 + Math.random() * 0.34;
+  const h = nearPortrait ? (PORTRAIT_Y - 2.6 + Math.random() * 5.4) : (0.9 + Math.random() * 11);
+  bugPos[i * 3] = Math.cos(a) * r; bugPos[i * 3 + 1] = h; bugPos[i * 3 + 2] = Math.sin(a) * r;
+  bugSeed[i * 4] = r; bugSeed[i * 4 + 1] = a; bugSeed[i * 4 + 2] = h; bugSeed[i * 4 + 3] = 0.14 + Math.random() * 0.34;
   const c = new THREE.Color(i % 3 === 0 ? '#fff4a8' : PALETTE[i % PALETTE.length]);
   bugCol[i * 3] = c.r; bugCol[i * 3 + 1] = c.g; bugCol[i * 3 + 2] = c.b;
 }
@@ -452,10 +471,8 @@ scene.add(new THREE.Points(bugGeo, new THREE.ShaderMaterial({
   uniforms: { uTime: U.uTime, uScale: U.uScale },
   vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `
-    attribute vec4 aSeed;
-    uniform float uTime, uScale;
-    varying vec3 vCol;
-    varying float vBlink;
+    attribute vec4 aSeed; uniform float uTime, uScale;
+    varying vec3 vCol; varying float vBlink;
     void main() {
       float a = aSeed.y + uTime * aSeed.w;
       vec3 p = vec3(cos(a) * aSeed.x, aSeed.z + sin(uTime * 1.9 + aSeed.y * 5.0) * 0.65, sin(a) * aSeed.x);
@@ -467,8 +484,7 @@ scene.add(new THREE.Points(bugGeo, new THREE.ShaderMaterial({
       vCol = color;
     }`,
   fragmentShader: `
-    varying vec3 vCol;
-    varying float vBlink;
+    varying vec3 vCol; varying float vBlink;
     void main() {
       float d = length(gl_PointCoord - 0.5) * 2.0;
       if (d > 1.0) discard;
@@ -485,13 +501,8 @@ for (let i = 0; i < bfCount; i++) {
   const r = 2.6 + Math.random() * 18;
   const a = Math.random() * Math.PI * 2;
   const h = 1.6 + Math.random() * 9.5;
-  bfPos[i * 3] = Math.cos(a) * r;
-  bfPos[i * 3 + 1] = h;
-  bfPos[i * 3 + 2] = Math.sin(a) * r;
-  bfSeed[i * 4] = r;
-  bfSeed[i * 4 + 1] = a;
-  bfSeed[i * 4 + 2] = h;
-  bfSeed[i * 4 + 3] = 0.16 + Math.random() * 0.36;
+  bfPos[i * 3] = Math.cos(a) * r; bfPos[i * 3 + 1] = h; bfPos[i * 3 + 2] = Math.sin(a) * r;
+  bfSeed[i * 4] = r; bfSeed[i * 4 + 1] = a; bfSeed[i * 4 + 2] = h; bfSeed[i * 4 + 3] = 0.16 + Math.random() * 0.36;
   const c = new THREE.Color(PALETTE[i % PALETTE.length]);
   bfCol[i * 3] = c.r; bfCol[i * 3 + 1] = c.g; bfCol[i * 3 + 2] = c.b;
 }
@@ -503,10 +514,8 @@ scene.add(new THREE.Points(bfGeo, new THREE.ShaderMaterial({
   uniforms: { uTime: U.uTime, uTex: { value: butterflyTexture() }, uScale: U.uScale },
   vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `
-    attribute vec4 aSeed;
-    uniform float uTime, uScale;
-    varying vec3 vCol;
-    varying float vFlap;
+    attribute vec4 aSeed; uniform float uTime, uScale;
+    varying vec3 vCol; varying float vFlap;
     void main() {
       float a = aSeed.y + uTime * aSeed.w;
       vec3 p = vec3(cos(a) * aSeed.x, aSeed.z + sin(uTime * 2.1 + aSeed.y * 4.0) * 0.55, sin(a) * aSeed.x);
@@ -517,42 +526,6 @@ scene.add(new THREE.Points(bfGeo, new THREE.ShaderMaterial({
       vCol = color;
     }`,
   fragmentShader: `
-    uniform sampler2D uTex;
-    varying vec3 vCol;
-    varying float vFlap;
+    uniform sampler2D uTex; varying vec3 vCol; varying float vFlap;
     void main() {
-      vec4 t = texture2D(uTex, vec2(gl_PointCoord.x, 1.0 - gl_PointCoord.y));
-      if (t.a < 0.06) discard;
-      gl_FragColor = vec4(vCol * t.rgb * (0.92 + 0.45 * vFlap), t.a * 0.96);
-    }`
-})));
-
-// ---------------------------------------------------------------- highlighted portrait (clean, no flower dots over her)
-let portraitGroup = null;
-const portraitHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: glowTexture('rgba(255, 206, 236, 0.58)', 'rgba(175, 135, 255, 0.18)'),
-  transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
-}));
-portraitHalo.position.set(0, PORTRAIT_Y, -0.35);
-portraitHalo.scale.set(11.5, 12.5, 1);
-scene.add(portraitHalo);
-
-const imgLoader = new Image();
-imgLoader.crossOrigin = 'anonymous';
-imgLoader.onload = () => {
-  const aspect = imgLoader.height / imgLoader.width;
-  const w = 5.8;
-  const h = w * aspect;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = Math.max(384, Math.round(768 * aspect));
-  const ctx = canvas.getContext('2d');
-  ctx.filter = 'contrast(1.08) brightness(1.08) saturate(1.12)';
-  ctx.drawImage(imgLoader, 0, 0, canvas.width, canvas.height);
-  ctx.filter = 'none';
-
-  ctx.globalCompositeOperation = 'destination-in';
-  const grad = ctx.createRadialGradient(
-    canvas.width * 0.5, canvas.height * 0.46, canvas.width * 0.18,
-    canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.52
+      vec4 t = texture2D
